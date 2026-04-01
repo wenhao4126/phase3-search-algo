@@ -19,8 +19,25 @@ from datetime import datetime
 import uuid
 import sys
 import os
+from pathlib import Path
 
-sys.path.insert(0, '/home/wen/projects/memory-hub/backend')
+
+def _resolve_backend_path() -> str | None:
+    """优先使用可注入路径，必要时回退到历史默认路径。"""
+    env_path = os.getenv("MEMORY_HUB_BACKEND_PATH")
+    if env_path and Path(env_path).exists():
+        return env_path
+
+    legacy_path = "/home/wen/projects/memory-hub/backend"
+    if Path(legacy_path).exists():
+        return legacy_path
+
+    return None
+
+
+_BACKEND_PATH = _resolve_backend_path()
+if _BACKEND_PATH and _BACKEND_PATH not in sys.path:
+    sys.path.insert(0, _BACKEND_PATH)
 
 from app.database import db
 from app.models.schemas import MemoryCreate, MemoryUpdate, MemoryType
